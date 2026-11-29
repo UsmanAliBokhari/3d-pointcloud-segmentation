@@ -12,7 +12,8 @@ What it is
 
 How to get it (automatic)
   bash data/download.sh
-  -> downloads http://cmm.mines-paristech.fr/Projects/TerraMobilita/rueMadame_database.zip
+  -> downloads https://people.cmm.minesparis.psl.eu/Projects/TerraMobilita/rueMadame_database.zip (~220 MB;
+     the old cmm.mines-paristech.fr address no longer works)
      and extracts both .ply files into data/
 
 How to get it (manual, if the link fails)
