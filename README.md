@@ -9,7 +9,7 @@ Computer Vision course project, Vrije Universiteit Brussel, 2026–27. Repositor
 | Role | Name | Contact |
 |---|---|---|
 | P1 | Usman Ali Bokhari | _email_ |
-| P2 | Jana _(surname)_ | _email_ |
+| P2 | Jana Heitkemper | jana.heitkemper@vub.be |
 | P3 | Divi _(surname)_ | _email_ |
 
 ## Team: first-time setup (do this once)
