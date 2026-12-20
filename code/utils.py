@@ -109,6 +109,10 @@ class ScaleLevel:
     points: np.ndarray      # (M_s, 3) float64 voxel centroids at this level
     tree: cKDTree           # 3D kD-tree over `points`            -> kNN queries
     tree_xy: cKDTree        # 2D kD-tree over `points[:, :2]`     -> cylinder queries
+    # stores the zmin and zmax values per cell (x and y coordinates) of the 2D grid.
+    # -> used for approximating the cylinder for height features
+    # not used in the paper, defaults to None (for tests)
+    grid_zmin_zmax: dict[tuple[int, int], tuple[float, float]] = None
 
 
 class Timer:
