@@ -2,7 +2,7 @@
 .venv/
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
 .DS_Store
 
 # data: large and CC BY-NC-ND licensed -> never commit
@@ -21,3 +21,4 @@ notebooks/scratch_*.ipynb
 code/implementation.py
 
 .idea/
+*.iml

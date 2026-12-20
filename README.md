@@ -4,7 +4,7 @@ Reproduction of
 
 > T. Hackel, J. D. Wegner, K. Schindler. **Fast semantic segmentation of 3D point clouds with strongly varying density.** *ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial Information Sciences*, III-3, 177–184, 2016. doi:[10.5194/isprsannals-III-3-177-2016](https://doi.org/10.5194/isprsannals-III-3-177-2016) (`paper.pdf`)
 
-Computer Vision course project, Vrije Universiteit Brussel, 2026–27. Repository: https://github.com/UsmanAliBokhari/3d-pointcloud-segmentation
+Computer Vision course project, Vrije Universiteit Brussel, 2026–27. 
 
 | Role | Name | Contact |
 |---|---|---|
@@ -15,17 +15,14 @@ Computer Vision course project, Vrije Universiteit Brussel, 2026–27. Repositor
 ## Team: first-time setup (do this once)
 
 ```bash
-git clone https://github.com/UsmanAliBokhari/3d-pointcloud-segmentation.git
 cd 3d-pointcloud-segmentation
-git config user.name "Jana Peeters"   # ⚠️ IMPORTANT: must CONTAIN your team name (Usman / Jana / Divi)
+git config user.name "Jana"   # ⚠️ IMPORTANT: must CONTAIN your team name (Usman / Jana / Divi)
 bash install_MAC.sh                   # Linux: bash install_Linux.sh  (run it INSIDE the clone)
 source .venv/bin/activate
 jupyter lab notebooks/project.ipynb   # or open the folder in VS Code; kernel: .venv / "Python (cv-repro)"
 ```
 
 > **Why the git name matters:** the notebook detects who you are from `git config user.name`, so the status board can show *your* 7 functions. Check yours with `git config user.name`. If it doesn't contain your team name, set it as above (it applies to this repo only).
-
-**New to the project? Read [`docs/PROJECT_GUIDE.md`](docs/PROJECT_GUIDE.md) first.** It explains the paper and every computer vision concept from scratch, the work split, the timeline, and the git workflow.
 
 ## What it does
 Every point of a 3D LiDAR point cloud gets a semantic label (façade, ground, car, motorcycle, traffic sign, pedestrian):
@@ -37,10 +34,6 @@ Every point of a 3D LiDAR point cloud gets a semantic label (façade, ground, ca
 Dataset: Paris-rue-Madame (MINES ParisTech).
 
 ## How to run
-
-```bash
-git clone https://github.com/UsmanAliBokhari/3d-pointcloud-segmentation.git && cd 3d-pointcloud-segmentation
-```
 
 ```bash
 bash install_MAC.sh        # macOS   (or: bash install_Linux.sh on Linux) - one time
@@ -84,9 +77,6 @@ _e.g. MacBook Air M2, 8-core CPU, 16 GB RAM, macOS 15; runtime of `bash run.sh`:
 
 ## Repository layout
 `notebooks/project.ipynb` (**all implementation**) · `code/` (`main.py` pipeline and `tests.py` read the notebook; `implementation.py` is a generated plain-Python copy) · `data/` (download script and data docs; the .ply files are not included) · `results/` · `docs/` (project guide) · `report/` · `algorithm.txt` (pseudocode) · `paper.pdf`.
-
-## Contributing (team)
-We work on `main`: `git pull --rebase` → implement your cells in the notebook until their tests pass → save → `git commit -m "P<n>: …"` → `git pull --rebase` → `git push`. Details are in the guide, §10.
 
 ## Data licence
 Paris-rue-Madame database: MINES ParisTech 3D mobile laser scanner dataset from Madame street in Paris. © MINES ParisTech, CC BY-NC-ND 3.0. MINES ParisTech does not endorse our uses or conclusions. A. Serna, B. Marcotegui, F. Goulette, J.-E. Deschaud, *Paris-rue-Madame database: a 3D mobile laser scanner dataset for benchmarking urban detection, segmentation and classification methods*, ICPRAM 2014.
