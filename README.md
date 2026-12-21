@@ -6,25 +6,13 @@ Reproduction of
 
 Computer Vision course project, Vrije Universiteit Brussel, 2026–27. 
 
-| Role | Name | Contact |
-|---|---|---|
-| P1 | Usman Ali Bokhari | _email_ |
-| P2 | Jana Heitkemper | jana.heitkemper@vub.be |
-| P3 | Divi _(surname)_ | _email_ |
+| Role | Name              | Contact                   |
+|---|-------------------|---------------------------|
+| P1 | Usman Ali Bokhari | Usman.Ali.Bokhari@vub.be  |
+| P2 | Jana Heitkemper   | jana.heitkemper@vub.be    |
+| P3 | Divi Singh        | divyansh.singh@vub.be     |
 
-## Team: first-time setup (do this once)
-
-```bash
-cd 3d-pointcloud-segmentation
-git config user.name "Jana"   # ⚠️ IMPORTANT: must CONTAIN your team name (Usman / Jana / Divi)
-bash install_MAC.sh                   # Linux: bash install_Linux.sh  (run it INSIDE the clone)
-source .venv/bin/activate
-jupyter lab notebooks/project.ipynb   # or open the folder in VS Code; kernel: .venv / "Python (cv-repro)"
-```
-
-> **Why the git name matters:** the notebook detects who you are from `git config user.name`, so the status board can show *your* 7 functions. Check yours with `git config user.name`. If it doesn't contain your team name, set it as above (it applies to this repo only).
-
-## What it does
+## What does this project do? 
 Every point of a 3D LiDAR point cloud gets a semantic label (façade, ground, car, motorcycle, traffic sign, pedestrian):
 
 1. A 9-level voxel-grid pyramid (2.5 cm → 6.4 m) approximates multi-scale neighbourhoods.
@@ -40,9 +28,9 @@ bash install_MAC.sh        # macOS   (or: bash install_Linux.sh on Linux) - one 
 bash run.sh                # downloads the data if needed, runs everything, writes results/
 ```
 
-**Development happens in `notebooks/project.ipynb`** (all 21 functions, explanations and tests). Open it with `jupyter lab notebooks/project.ipynb`.
+## Development & testing
 
-Quick variants (activate the environment first: `source .venv/bin/activate`):
+Activate the environment first: `source .venv/bin/activate`
 
 ```bash
 python3 code/main.py --toy                    # synthetic scene, about 1 minute, no download
@@ -66,14 +54,14 @@ Settings are in `config.yaml`. All paths are relative to the project root. The r
 ## Expected numbers
 _To be filled in after the final run (from `results/metrics.csv`)._
 
-| | Ours | Paper (Table 2, Madame) |
-|---|---|---|
-| Overall accuracy | _ | 0.9755 |
-| Mean class recall | _ | 0.9833 |
-| Mean F1 | _ | 0.7413 |
+| | Ours   | Paper (Table 2, Madame) |
+|---|--------|---|
+| Overall accuracy | 0.9811 | 0.9755 |
+| Mean class recall | 0.9893 | 0.9833 |
+| Mean F1 | 0.8556 | 0.7413 |
 
 ## Hardware used
-_e.g. MacBook Air M2, 8-core CPU, 16 GB RAM, macOS 15; runtime of `bash run.sh`: … min. No GPU needed._
+- run reported was on Fedora Linux 45, 16-core CPU, 32 GB RAM; runtime of `bash run.sh`: ca. 26 mins.
 
 ## Repository layout
 `notebooks/project.ipynb` (**all implementation**) · `code/` (`main.py` pipeline and `tests.py` read the notebook; `implementation.py` is a generated plain-Python copy) · `data/` (download script and data docs; the .ply files are not included) · `results/` · `docs/` (project guide) · `report/` · `algorithm.txt` (pseudocode) · `paper.pdf`.
