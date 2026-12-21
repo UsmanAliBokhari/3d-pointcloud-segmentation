@@ -25,42 +25,43 @@ Algorithm 1  Build multi-scale pyramid                                     (note
 21:         G[i,j].zmax <- max(G[i,j].zmax, q.z)
 22:     return G
 23:
-24: Algorithm 2  Features of one point p                                (notebook stage 2)
-25:  1: procedure PointFeatures(p, pyramid)
-26:      f <- []
-27:      for s = 0 to L-1 do
-28:          N <- KNN(T_s, p, k)                       # k nearest centroids of level s
-29:          c <- median(N)                            # robust centre (paper: medoid)
-30:          C <- 1/k * sum_{q in N} (q - c)(q - c)^T  # 3x3 structure tensor
-31:          (l1 >= l2 >= l3), (e1, e2, e3) <- Eig(C)
-32:          L_i <- l_i / (l1 + l2 + l3)               # normalise against density changes
-33:          f += [l1+l2+l3, (L1 L2 L3)^(1/3), -sum L_i ln L_i, (L1-L3)/L1,
-34:                (L2-L3)/L1, (L1-L2)/L1, L3/(L1+L2+L3), L3/L1, 1-|e3_z|]
-35:          f += [sum <q-p,e1>, sum <q-p,e2>, sum <q-p,e1>^2, sum <q-p,e2>^2]    # moments
-36:          (zmin, zmax) <- GridCylinderZExtent(Level_s, p, r_s)                 # NEW: 2D-grid approximation
-37:          f += [zmax - zmin, p.z - zmin, zmax - p.z]                           # height
-38:      return f                                      # 16 features x 9 scales = 144
-39:
-40: procedure GridCylinderZExtent(Level_s, p, r)
-41:     (zmin, zmax) <- (p.z, p.z)
-42:     (i, j) <- (floor(p.x / r), floor(p.y / r))
-43:     for di in (-1, 0, 1):                         # 3x3 neighbourhood of grid cells
-44:         for dj in (-1, 0, 1):
-45:             bounds <- Level_s.G.get((i+di, j+dj))
-46:             if bounds exists:
-47:                 zmin <- min(zmin, bounds.zmin)
-48:                 zmax <- max(zmax, bounds.zmax)
-49:     return (zmin, zmax)
-50:
-51: procedure CylinderZExtent(Level_s, p, r)
-52:     if Level_s.G == null:                         # exact fallback
-53:         return ExactCylinderZExtent(Level_s, p, r)
-54:     else:
-55:         return GridCylinderZExtent(Level_s, p, r)
-56:
-57: procedure ExactCylinderZExtent(Level_s, p, r)
-58:     N <- points of Level_s returned by 2D radius-r query around p.xy
-59:     return (min(p.z, z of N), max(p.z, z of N))
+
+Algorithm 2  Features of one point p                                (notebook stage 2)
+1: procedure PointFeatures(p, pyramid)
+2:      f <- []
+3:      for s = 0 to L-1 do
+4:          N <- KNN(T_s, p, k)                       # k nearest centroids of level s
+5:          c <- median(N)                            # robust centre (paper: medoid)
+6:          C <- 1/k * sum_{q in N} (q - c)(q - c)^T  # 3x3 structure tensor
+7:          (l1 >= l2 >= l3), (e1, e2, e3) <- Eig(C)
+8:          L_i <- l_i / (l1 + l2 + l3)               # normalise against density changes
+9:          f += [l1+l2+l3, (L1 L2 L3)^(1/3), -sum L_i ln L_i, (L1-L3)/L1,
+10:                (L2-L3)/L1, (L1-L2)/L1, L3/(L1+L2+L3), L3/L1, 1-|e3_z|]
+11:          f += [sum <q-p,e1>, sum <q-p,e2>, sum <q-p,e1>^2, sum <q-p,e2>^2]    # moments
+12:          (zmin, zmax) <- GridCylinderZExtent(Level_s, p, r_s)                 # NEW: 2D-grid approximation
+13:          f += [zmax - zmin, p.z - zmin, zmax - p.z]                           # height
+14:      return f                                      # 16 features x 9 scales = 144
+15:
+16: procedure GridCylinderZExtent(Level_s, p, r)
+17:     (zmin, zmax) <- (p.z, p.z)
+18:     (i, j) <- (floor(p.x / r), floor(p.y / r))
+19:     for di in (-1, 0, 1):                         # 3x3 neighbourhood of grid cells
+20:         for dj in (-1, 0, 1):
+21:             bounds <- Level_s.G.get((i+di, j+dj))
+22:             if bounds exists:
+23:                 zmin <- min(zmin, bounds.zmin)
+24:                 zmax <- max(zmax, bounds.zmax)
+25:     return (zmin, zmax)
+26:
+27: procedure CylinderZExtent(Level_s, p, r)
+28:     if Level_s.G == null:                         # exact fallback
+29:         return ExactCylinderZExtent(Level_s, p, r)
+30:     else:
+31:         return GridCylinderZExtent(Level_s, p, r)
+32:
+33: procedure ExactCylinderZExtent(Level_s, p, r)
+34:     N <- points of Level_s returned by 2D radius-r query around p.xy
+35:     return (min(p.z, z of N), max(p.z, z of N))
 
 Algorithm 3  Training and classification                          (notebook stage 3)
  1: procedure Train(P, labels)
