@@ -10,7 +10,7 @@ Computer Vision course project, Vrije Universiteit Brussel, 2026–27.
 |---|-------------------|---------------------------|
 | P1 | Usman Ali Bokhari | Usman.Ali.Bokhari@vub.be  |
 | P2 | Jana Heitkemper   | jana.heitkemper@vub.be    |
-| P3 | divyansh Singh    | divyansh.singh@vub.be     |
+| P3 | Divyansh Singh    | divyansh.singh@vub.be     |
 
 ## What does this project do? 
 Every point of a 3D LiDAR point cloud gets a semantic label (façade, ground, car, motorcycle, traffic sign, pedestrian):
