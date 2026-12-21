@@ -37,4 +37,4 @@ echo "==> Unpacking"
 unzip -o -j rueMadame_database.zip '*.ply' -d .
 rm -f rueMadame_database.zip
 ls -lh GT_Madame1_2.ply GT_Madame1_3.ply
-echo "==> Done. Licence: CC BY-NC-ND 3.0, see data/README-data.txt"
+echo "==> Done. Licence: CC BY-NC-ND 3.0"
