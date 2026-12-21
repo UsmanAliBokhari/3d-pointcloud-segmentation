@@ -1,85 +1,175 @@
-Pseudocode: Fast semantic segmentation of 3D point clouds (Hackel et al., 2016)
-Parameters: v0 = 0.025 m, L = 9 levels, factor 2, k = 10, r_s = 3 * voxel(s), 1000 samples/class
+Pseudocode: Fast semantic segmentation of 3D point clouds
+Parameters: base_voxel_size = 0.025 m, number_of_levels = 9,
+            scale_factor = 2, number_of_neighbors = 10,
+            samples_per_class = 1000
 
-Algorithm 1  Build multi-scale pyramid                                     (notebook stage 1)
- 1: procedure BuildPyramid(P)                         # P: original points, N x 3
- 2:     Q <- P
- 3:     for s = 0 to L-1 do
- 4:         v_s <- v0 * 2^s                           # 2.5 cm ... 6.4 m
- 5:         Q <- VoxelDownsample(Q, v_s)              # repeated downsampling
- 6:         T_s <- KDTree(Q);  T2_s <- KDTree(Q.xy)   # 3D for kNN, 2D for cylinders
- 7:         r_s <- 3 * v_s                            # cylinder radius / grid cell size
- 8:         G_s <- PrecomputeXYGrid(Q, r_s)           # zmin/zmax for every occupied 2D cell
- 9:         Level_s <- (v_s, Q, T_s, T2_s, G_s)
-10:     return [Level_0 ... Level_{L-1}]
-11:
-12: procedure VoxelDownsample(P, v)
-13:     for each point p in P: key(p) <- floor(p / v)            # integer voxel index
-14:     for each distinct key: output mean of all points with the key (centroid)
-15:
-16: procedure PrecomputeXYGrid(Q, r)
-17:     G <- empty dictionary
-18:     for each point q in Q:
-19:         (i, j) <- (floor(q.x / r), floor(q.y / r))
-20:         G[i,j].zmin <- min(G[i,j].zmin, q.z)
-21:         G[i,j].zmax <- max(G[i,j].zmax, q.z)
-22:     return G
-23:
+VoxelDownsample(points, voxel_size)
+    Group points by floor(point / voxel_size)
+    Return the centroid of each group
 
-Algorithm 2  Features of one point p                                (notebook stage 2)
-1: procedure PointFeatures(p, pyramid)
-2:      f <- []
-3:      for s = 0 to L-1 do
-4:          N <- KNN(T_s, p, k)                       # k nearest centroids of level s
-5:          c <- median(N)                            # robust centre (paper: medoid)
-6:          C <- 1/k * sum_{q in N} (q - c)(q - c)^T  # 3x3 structure tensor
-7:          (l1 >= l2 >= l3), (e1, e2, e3) <- Eig(C)
-8:          L_i <- l_i / (l1 + l2 + l3)               # normalise against density changes
-9:          f += [l1+l2+l3, (L1 L2 L3)^(1/3), -sum L_i ln L_i, (L1-L3)/L1,
-10:                (L2-L3)/L1, (L1-L2)/L1, L3/(L1+L2+L3), L3/L1, 1-|e3_z|]
-11:          f += [sum <q-p,e1>, sum <q-p,e2>, sum <q-p,e1>^2, sum <q-p,e2>^2]    # moments
-12:          (zmin, zmax) <- GridCylinderZExtent(Level_s, p, r_s)                 # NEW: 2D-grid approximation
-13:          f += [zmax - zmin, p.z - zmin, zmax - p.z]                           # height
-14:      return f                                      # 16 features x 9 scales = 144
-15:
-16: procedure GridCylinderZExtent(Level_s, p, r)
-17:     (zmin, zmax) <- (p.z, p.z)
-18:     (i, j) <- (floor(p.x / r), floor(p.y / r))
-19:     for di in (-1, 0, 1):                         # 3x3 neighbourhood of grid cells
-20:         for dj in (-1, 0, 1):
-21:             bounds <- Level_s.G.get((i+di, j+dj))
-22:             if bounds exists:
-23:                 zmin <- min(zmin, bounds.zmin)
-24:                 zmax <- max(zmax, bounds.zmax)
-25:     return (zmin, zmax)
-26:
-27: procedure CylinderZExtent(Level_s, p, r)
-28:     if Level_s.G == null:                         # exact fallback
-29:         return ExactCylinderZExtent(Level_s, p, r)
-30:     else:
-31:         return GridCylinderZExtent(Level_s, p, r)
-32:
-33: procedure ExactCylinderZExtent(Level_s, p, r)
-34:     N <- points of Level_s returned by 2D radius-r query around p.xy
-35:     return (min(p.z, z of N), max(p.z, z of N))
+PrecomputeXYGrid(points, grid_cell_size)
+    height_grid <- empty dictionary
+    For each point in points:
+        cell_index <- (floor(point.x / grid_cell_size),
+                       floor(point.y / grid_cell_size))
+        Update height_grid[cell_index].min_z and .max_z using point.z
+    Return height_grid
 
-Algorithm 3  Training and classification                          (notebook stage 3)
- 1: procedure Train(P, labels)
- 2:     pyramid <- BuildPyramid(P)
- 3:     S <- 1000 random points per class (seeded)    # balanced training set
- 4:     X <- [PointFeatures(p, pyramid) for p in S];  y <- labels[S]
- 5:     for each (trees, depth) in grid do            # grid search
- 6:         score <- mean accuracy over 5-fold stratified cross-validation of RF(trees, depth, gini)
- 7:     model <- RF(best trees, best depth) fitted on all (X, y)
- 8:     return model, pyramid
- 9:
-10: procedure Classify(model, pyramid, P)
-11:     for each chunk B of P do                      # features on the fly, never stored
-12:         X_B <- [PointFeatures(p, pyramid) for p in B]
-13:         y_B <- argmax_y model.P(y | X_B)
-14:     return all y_B
+BuildPyramid(original_points)
+    points_at_current_level <- original_points
+    pyramid <- []
 
-Algorithm 4  Evaluation                                                    (notebook stage 3)
- 1: for each class c: recall_c = TP/(TP+FN), precision_c = TP/(TP+FP), F1_c = 2PR/(P+R)
- 2: OA = correct / all;  mean recall = mean_c recall_c;  mean F1 = mean_c F1_c
- 3: Ablation: for each of the 16 feature types, drop its 9 columns, retrain, record drop in OA
+    For level_index = 0 to number_of_levels - 1:
+        voxel_size <- base_voxel_size * scale_factor^level_index
+        points_at_current_level <-
+            VoxelDownsample(points_at_current_level, voxel_size)
+
+        point_kd_tree <- KDTree(points_at_current_level)
+        xy_kd_tree <- KDTree(points_at_current_level.xy)
+        cylinder_radius <- 3 * voxel_size
+        grid_cell_size <- cylinder_radius
+        height_grid <- PrecomputeXYGrid(
+            points_at_current_level, grid_cell_size
+        )
+
+        pyramid.append({
+            voxel_size,
+            points_at_current_level,
+            point_kd_tree,
+            xy_kd_tree,
+            cylinder_radius,
+            grid_cell_size,
+            height_grid
+        })
+
+    Return pyramid
+
+GridCylinderZExtent(current_level, query_point)
+    min_z <- query_point.z
+    max_z <- query_point.z
+    center_cell_x <- floor(query_point.x / current_level.grid_cell_size)
+    center_cell_y <- floor(query_point.y / current_level.grid_cell_size)
+
+    # Approximate the cylinder extent using nearby grid cells.
+    For cell_offset_x in (-1, 0, 1):
+        For cell_offset_y in (-1, 0, 1):
+            cell_index <- (
+                center_cell_x + cell_offset_x,
+                center_cell_y + cell_offset_y
+            )
+            If cell_index exists in current_level.height_grid:
+                min_z <- min(min_z, height_grid[cell_index].min_z)
+                max_z <- max(max_z, height_grid[cell_index].max_z)
+
+    Return (min_z, max_z)
+
+ExactCylinderZExtent(current_level, query_point, cylinder_radius)
+    nearby_points <- 2D radius query using current_level.xy_kd_tree
+                     around query_point.xy
+    Return (
+        min(query_point.z, nearby_points.min_z),
+        max(query_point.z, nearby_points.max_z)
+    )
+
+CylinderZExtent(current_level, query_point, cylinder_radius)
+    If current_level.height_grid is available:
+        Return GridCylinderZExtent(current_level, query_point)
+    Otherwise:
+        Return ExactCylinderZExtent(
+            current_level, query_point, cylinder_radius
+        )
+
+PointFeatures(query_point, pyramid)
+    feature_vector <- []
+
+    For each current_level in pyramid:
+        neighbor_points <- KNN(
+            current_level.point_kd_tree,
+            query_point,
+            number_of_neighbors
+        )
+        neighborhood_center <- median(neighbor_points)
+        covariance_matrix <- average over neighbor_points of:
+            (point - neighborhood_center)(point - neighborhood_center)^T
+
+        (eigenvalues, eigenvectors) <- Eig(covariance_matrix)
+        Sort eigenvalues as largest to smallest
+        (largest_eigenvalue, middle_eigenvalue, smallest_eigenvalue) <-
+            eigenvalues
+        (largest_vector, middle_vector, smallest_vector) <- eigenvectors
+
+        eigenvalue_sum <- sum(eigenvalues)
+        (normalized_largest, normalized_middle, normalized_smallest) <-
+            eigenvalues / eigenvalue_sum
+
+        # Local shape descriptors.
+        feature_vector += [
+            eigenvalue_sum,
+            (normalized_largest * normalized_middle *
+             normalized_smallest)^(1/3),
+            -sum(normalized_value * ln(normalized_value)),
+            (normalized_largest - normalized_smallest) / normalized_largest,
+            (normalized_middle - normalized_smallest) / normalized_largest,
+            (normalized_largest - normalized_middle) / normalized_largest,
+            normalized_smallest,
+            smallest_eigenvalue / largest_eigenvalue,
+            1 - abs(smallest_vector.z)
+        ]
+
+        # Projection moments along the two largest-eigenvalue directions.
+        feature_vector += [
+            sum(dot(point - query_point, largest_vector)
+                for point in neighbor_points),
+            sum(dot(point - query_point, middle_vector)
+                for point in neighbor_points),
+            sum(dot(point - query_point, largest_vector)^2
+                for point in neighbor_points),
+            sum(dot(point - query_point, middle_vector)^2
+                for point in neighbor_points)
+        ]
+
+        min_z, max_z <- CylinderZExtent(
+            current_level, query_point, current_level.cylinder_radius
+        )
+        feature_vector += [
+            max_z - min_z,
+            query_point.z - min_z,
+            max_z - query_point.z
+        ]
+
+    Return feature_vector  # 16 features per level; 144 total
+
+Train(points, labels)
+    pyramid <- BuildPyramid(points)
+    training_points <- 1000 seeded random points per class
+    training_features <- PointFeatures for each training point
+    training_labels <- labels for the selected points
+
+    For each (tree_count, maximum_depth) in parameter_grid:
+        score <- mean accuracy from 5-fold stratified cross-validation
+                 using a Gini random forest
+
+    best_model <- random forest with the best parameters,
+                  fitted on all training features and labels
+    Return (best_model, pyramid)
+
+Classify(model, pyramid, points)
+    predictions <- []
+
+    For each point_chunk in points:
+        chunk_features <- PointFeatures for each point in point_chunk
+        chunk_predictions <- most probable class from model predictions
+        Append chunk_predictions to predictions
+
+    Return predictions
+
+Evaluate(predictions, labels)
+    For each class:
+        Calculate recall, precision, and F1 score
+
+    Calculate overall accuracy, mean recall, and mean F1 score
+
+    Ablation:
+        For each feature type:
+            Remove its 9 scale-specific columns, retrain, and record
+            the change in overall accuracy

@@ -52,7 +52,7 @@ Settings are in `config.yaml`. All paths are relative to the project root. The r
 | `figures/` | predictions, misclassified points (failure cases), confusion matrix |
 
 ## Expected numbers
-_To be filled in after the final run (from `results/metrics.csv`)._
+Can be found in `results/metrics.csv`).
 
 | | Ours   | Paper (Table 2, Madame) |
 |---|--------|---|
@@ -64,7 +64,7 @@ _To be filled in after the final run (from `results/metrics.csv`)._
 - run reported was on Fedora Linux 45, 16-core CPU, 32 GB RAM; runtime of `bash run.sh`: ca. 26 mins.
 
 ## Repository layout
-`notebooks/project.ipynb` (**all implementation**) · `code/` (`main.py` pipeline and `tests.py` read the notebook; `implementation.py` is a generated plain-Python copy) · `data/` (download script and data docs; the .ply files are not included) · `results/` · `docs/` (project guide) · `report/` · `algorithm.txt` (pseudocode) · `paper.pdf`.
+`notebooks/project.ipynb` (**all implementation**) · `code/` (`main.py` pipeline and `tests.py` read the notebook; `implementation.py` is a generated plain-Python copy) · `data/` (download script and data docs; the .ply files are not included) · `results/` · `algorithm.txt` (pseudocode) · `paper.pdf`.
 
 ## Data licence
 Paris-rue-Madame database: MINES ParisTech 3D mobile laser scanner dataset from Madame street in Paris. © MINES ParisTech, CC BY-NC-ND 3.0. MINES ParisTech does not endorse our uses or conclusions. A. Serna, B. Marcotegui, F. Goulette, J.-E. Deschaud, *Paris-rue-Madame database: a 3D mobile laser scanner dataset for benchmarking urban detection, segmentation and classification methods*, ICPRAM 2014.
